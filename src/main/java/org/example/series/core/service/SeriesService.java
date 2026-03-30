@@ -14,13 +14,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-
-
 /**
  * Core service containing business logic for series management (CRUD, filtering, top/search).
  */
 @Service
-
 public class SeriesService {
 
     private final SeriesRepository repository;
@@ -85,7 +82,6 @@ public class SeriesService {
     }
 
     public List<Series> topNByRating(int n) {
-        // Efficient DB-level sorting + limiting
         return repository.findAllByOrderByRatingDesc(PageRequest.of(0, n));
     }
 
@@ -94,6 +90,7 @@ public class SeriesService {
             Double minRating,
             Integer year,
             String genre,
+            String queryText,
             Pageable pageable) {
 
         Specification<Series> spec = Specification.where(null);
@@ -114,9 +111,16 @@ public class SeriesService {
         }
 
         if (genre != null && !genre.isBlank()) {
-            String like = "%" + genre.trim().toLowerCase() + "%";
+            String likeGenre = "%" + genre.trim().toLowerCase() + "%";
             spec = spec.and((root, query, cb) ->
-                    cb.like(cb.lower(root.get("genre")), like));
+                    cb.like(cb.lower(root.get("genre")), likeGenre));
+        }
+
+        if (queryText != null && !queryText.isBlank()) {
+            String likeQuery = queryText.trim().toLowerCase() + "%";
+            spec = spec.and((root, query, cb) ->
+                    cb.like(cb.lower(root.get("title")), likeQuery)
+            );
         }
 
         return repository.findAll(spec, pageable);
