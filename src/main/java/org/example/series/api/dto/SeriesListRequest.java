@@ -16,6 +16,8 @@ public class SeriesListRequest {
 
     private String genre;
 
+    private String query;
+
     @Min(1)
     private int page = 1;
 
@@ -41,6 +43,9 @@ public class SeriesListRequest {
 
     public String getGenre() { return genre; }
     public void setGenre(String genre) { this.genre = genre; }
+
+    public String getQuery() { return query; }
+    public void setQuery(String query) { this.query = query; }
 
     public int getPage() { return page; }
     public void setPage(int page) { this.page = page; }

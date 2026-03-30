@@ -4,8 +4,8 @@ import com.google.gson.Gson;
 import com.google.gson.stream.JsonReader;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
-import org.example.series.api.dto.SeriesListRequest;
 import org.example.series.api.dto.SeriesImportItem;
+import org.example.series.api.dto.SeriesListRequest;
 import org.example.series.api.dto.SeriesRequest;
 import org.example.series.api.dto.SeriesResponse;
 import org.example.series.api.mapper.SeriesMapper;
@@ -32,13 +32,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
-
-
 /**
- * API-level service that orchestrates requests, delegates to core services, maps entities to DTOs and handles report/download/upload flows.
+ * API-level service that orchestrates requests, delegates to core services,
+ * maps entities to DTOs and handles report/download/upload flows.
  */
 @Service
-
 public class SeriesApiService {
 
     private final SeriesService seriesService;
@@ -48,9 +46,9 @@ public class SeriesApiService {
     private final Gson gson = new Gson();
 
     public SeriesApiService(SeriesService seriesService,
-                           StudioService studioService,
-                           ReportStore reportStore,
-                           Validator validator) {
+                            StudioService studioService,
+                            ReportStore reportStore,
+                            Validator validator) {
         this.seriesService = seriesService;
         this.studioService = studioService;
         this.reportStore = reportStore;
@@ -104,6 +102,7 @@ public class SeriesApiService {
             Double minRating,
             Integer year,
             String genre,
+            String query,
             Pageable pageable) {
 
         return seriesService.search(
@@ -111,6 +110,7 @@ public class SeriesApiService {
                 minRating,
                 year,
                 genre,
+                query,
                 pageable
         ).map(SeriesMapper::toResponse);
     }
@@ -120,7 +120,9 @@ public class SeriesApiService {
     public ResponseEntity<?> generateReport(SeriesListRequest request) {
 
         String format = request.getFormat();
-        if (format == null || format.isBlank()) format = "csv";
+        if (format == null || format.isBlank()) {
+            format = "csv";
+        }
         format = format.toLowerCase(Locale.ROOT);
 
         boolean async = Boolean.TRUE.equals(request.getAsync());
@@ -130,6 +132,7 @@ public class SeriesApiService {
                 request.getMinRating(),
                 request.getYear(),
                 request.getGenre(),
+                request.getQuery(),
                 Pageable.unpaged()
         ).getContent();
 
@@ -221,7 +224,7 @@ public class SeriesApiService {
 
         try (InputStream in = file.getInputStream()) {
 
-            // Streaming JSON parsing to support large files (Task 1 requirement)
+            // Streaming JSON parsing to support large files
             JsonReader reader = new JsonReader(new InputStreamReader(in, StandardCharsets.UTF_8));
             reader.beginArray();
 
@@ -232,7 +235,6 @@ public class SeriesApiService {
                 try {
                     SeriesRequest req = toRequest(item);
 
-                    // validate each item (same rules as for REST create)
                     Set<ConstraintViolation<SeriesRequest>> violations = validator.validate(req);
                     if (!violations.isEmpty()) {
                         failed++;
@@ -265,7 +267,6 @@ public class SeriesApiService {
             throw new IllegalArgumentException("Invalid JSON file");
         }
 
-        // keep response small: return only first 20 errors
         return Map.of(
                 "success", success,
                 "failed", failed,
@@ -274,7 +275,9 @@ public class SeriesApiService {
     }
 
     private SeriesRequest toRequest(SeriesImportItem item) {
-        if (item == null) throw new IllegalArgumentException("Empty item");
+        if (item == null) {
+            throw new IllegalArgumentException("Empty item");
+        }
         if (item.getStudio() == null || item.getStudio().getName() == null || item.getStudio().getName().isBlank()) {
             throw new IllegalArgumentException("Studio name is required");
         }
