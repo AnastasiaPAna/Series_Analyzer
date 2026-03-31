@@ -63,3 +63,5 @@ NEXT_PUBLIC_API_URL=http://localhost:9090
 /series
 /series/new
 /series/[id]
+
+Feature branch update
