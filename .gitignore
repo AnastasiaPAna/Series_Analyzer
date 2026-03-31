@@ -33,3 +33,5 @@ Thumbs.db
 
 # ====== OTHER ======
 coverage/
+*.zip
+Task_for_block1.zip
